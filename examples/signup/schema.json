@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Signup",
+  "description": "Account signup with a confirmed password and a server-side email availability check.",
+  "type": "object",
+  "required": ["email", "password", "passwordConfirm", "acceptTerms"],
+  "properties": {
+    "email": {
+      "type": "string",
+      "format": "email",
+      "maxLength": 254,
+      "x-form": {
+        "label": "Email address",
+        "hint": "We check availability as you type.",
+        "async": {
+          "endpoint": "/api/validate/email-available",
+          "debounceMs": 400,
+          "message": "That email address is already registered."
+        },
+        "errorMessages": {
+          "required": "Enter your email address.",
+          "format": "That does not look like an email address."
+        }
+      }
+    },
+    "displayName": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_. -]+$",
+      "x-form": {
+        "label": "Display name",
+        "hint": "Letters, numbers, spaces, dots, dashes and underscores.",
+        "errorMessages": {
+          "pattern": "Use only letters, numbers, spaces, dots, dashes and underscores."
+        }
+      }
+    },
+    "password": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 128,
+      "format": "password",
+      "x-form": {
+        "label": "Password",
+        "hint": "At least 12 characters.",
+        "errorMessages": {
+          "minLength": "Use at least 12 characters."
+        }
+      }
+    },
+    "passwordConfirm": {
+      "type": "string",
+      "format": "password",
+      "x-form": {
+        "label": "Confirm password",
+        "dependsOn": ["password"],
+        "equalTo": "password",
+        "errorMessages": {
+          "required": "Re-enter your password.",
+          "equalTo": "Both passwords must match."
+        }
+      }
+    },
+    "referralCode": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{4}-[A-Z0-9]{4}$",
+      "x-form": {
+        "label": "Referral code",
+        "mask": "****-****",
+        "placeholder": "ABCD-1234"
+      }
+    },
+    "referralSource": {
+      "type": "string",
+      "enum": ["search", "friend", "conference", "other"],
+      "x-form": {
+        "label": "How did you hear about us?"
+      }
+    },
+    "acceptTerms": {
+      "type": "boolean",
+      "const": true,
+      "x-form": {
+        "label": "I accept the terms of service",
+        "errorMessages": {
+          "required": "You must accept the terms to continue."
+        }
+      }
+    }
+  },
+  "dependentRequired": {
+    "referralCode": ["referralSource"]
+  }
+}

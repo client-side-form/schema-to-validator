@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Checkout",
+  "description": "Shipping details, with a separate billing address that is only required when the customer opts out of using the shipping address.",
+  "type": "object",
+  "required": ["email", "shippingStreet", "shippingCity", "shippingPostalCode", "shippingCountry"],
+  "properties": {
+    "email": {
+      "type": "string",
+      "format": "email",
+      "x-form": { "label": "Email address" }
+    },
+    "shippingStreet": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 120,
+      "x-form": { "label": "Street address" }
+    },
+    "shippingCity": {
+      "type": "string",
+      "minLength": 2,
+      "x-form": { "label": "City" }
+    },
+    "shippingPostalCode": {
+      "type": "string",
+      "pattern": "^[0-9]{5}$",
+      "x-form": {
+        "label": "Postal code",
+        "mask": "99999",
+        "errorMessages": { "pattern": "Enter a five digit postal code." }
+      }
+    },
+    "shippingCountry": {
+      "type": "string",
+      "enum": ["US", "CA", "GB", "DE", "FR"],
+      "x-form": { "label": "Country" }
+    },
+    "shippingState": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 2,
+      "x-form": {
+        "label": "State",
+        "hint": "Two-letter state code. Required for US addresses.",
+        "dependsOn": ["shippingCountry"]
+      }
+    },
+    "billingSameAsShipping": {
+      "type": "boolean",
+      "default": true,
+      "x-form": { "label": "Billing address is the same as shipping" }
+    },
+    "billingStreet": {
+      "type": "string",
+      "minLength": 3,
+      "x-form": { "label": "Billing street address", "dependsOn": ["billingSameAsShipping"] }
+    },
+    "billingCity": {
+      "type": "string",
+      "minLength": 2,
+      "x-form": { "label": "Billing city", "dependsOn": ["billingSameAsShipping"] }
+    },
+    "billingPostalCode": {
+      "type": "string",
+      "pattern": "^[0-9]{5}$",
+      "x-form": {
+        "label": "Billing postal code",
+        "mask": "99999",
+        "dependsOn": ["billingSameAsShipping"]
+      }
+    },
+    "giftMessage": {
+      "type": "string",
+      "maxLength": 200,
+      "x-form": { "label": "Gift message", "inputType": "textarea" }
+    },
+    "deliveryWindowStart": {
+      "type": "string",
+      "format": "date",
+      "x-form": { "label": "Earliest delivery date" }
+    },
+    "deliveryWindowEnd": {
+      "type": "string",
+      "format": "date",
+      "x-form": {
+        "label": "Latest delivery date",
+        "greaterThan": "deliveryWindowStart",
+        "errorMessages": { "greaterThan": "The latest date must come after the earliest date." }
+      }
+    }
+  },
+  "dependentRequired": {
+    "deliveryWindowStart": ["deliveryWindowEnd"]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "billingSameAsShipping": { "const": false } },
+        "required": ["billingSameAsShipping"]
+      },
+      "then": {
+        "required": ["billingStreet", "billingCity", "billingPostalCode"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "shippingCountry": { "const": "US" } }
+      },
+      "then": {
+        "required": ["shippingState"]
+      }
+    }
+  ]
+}
